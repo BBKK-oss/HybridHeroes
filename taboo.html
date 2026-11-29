@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Management Taboo · Introduction to Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1d2033;--panel:#262a3f;--panel2:#30354f;--text:#f5f4fa;--muted:#a3a6ba;--orange:#e8714a;--teal:#2a9d8f;--purple:#7b5ea7;--blue:#3d7db8;--gold:#e9b949;--good:#3cc68a;--bad:#ef5b5b}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
+body{background:radial-gradient(circle at 10% 0%,#2f2550 0,transparent 40%),radial-gradient(circle at 100% 100%,#3b2030 0,transparent 40%),var(--bg);min-height:100vh}
+.fred,h1,h2,h3{font-family:Fredoka,Inter,system-ui,sans-serif;margin:0}
+button{font:inherit;cursor:pointer;border:none;border-radius:14px;touch-action:manipulation}
+input,select{font:inherit;padding:11px 13px;border-radius:10px;border:2px solid var(--panel2);background:#151726;color:var(--text);font-size:16px;width:100%}
+input:focus,select:focus{outline:none;border-color:var(--gold)}
+label{font-size:13px;color:var(--muted)}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 50px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.brand{font-family:Fredoka,Inter,system-ui,sans-serif;font-size:22px;color:var(--gold)}
+.brand span{color:var(--orange)}
+.card{background:var(--panel);border-radius:18px;padding:18px;margin-bottom:14px}
+.btn{padding:14px 20px;font-weight:800;font-size:17px;background:var(--orange);color:#fff;box-shadow:0 4px 0 #a54a2c}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a54a2c}
+.btn.teal{background:var(--teal);box-shadow:0 4px 0 #1b6b61}
+.btn.red{background:var(--bad);box-shadow:0 4px 0 #9c3434}
+.btn.ghost{background:var(--panel2);box-shadow:0 4px 0 #191c2c;color:var(--text)}
+.btn.gold{background:var(--gold);color:#262a3f;box-shadow:0 4px 0 #a5822e}
+.btn.full{width:100%}
+.btn:disabled{opacity:.4}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.scores{display:flex;gap:8px;flex-wrap:wrap}
+.sc{flex:1;min-width:120px;background:var(--panel);border-radius:14px;padding:10px 12px;border:2px solid transparent}
+.sc.on{border-color:var(--gold)}
+.sc b{display:block;font-family:Fredoka,Inter,sans-serif;font-size:28px}
+.sc span{font-size:13px;color:var(--muted)}
+.taboo{background:#fbfaf6;color:#262a3f;border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35);margin:10px 0 16px}
+.taboo .hd{background:var(--orange);color:#fff;text-align:center;padding:18px 14px 16px}
+.taboo .tag{font-size:12px;font-weight:800;letter-spacing:1.5px;opacity:.85;text-transform:uppercase}
+.taboo .term{font-family:Fredoka,Inter,sans-serif;font-size:36px;line-height:1.1;margin-top:6px}
+.taboo ul{list-style:none;margin:0;padding:14px 18px 18px;text-align:center}
+.taboo li{font-size:22px;font-weight:800;padding:7px 0;border-bottom:1px solid #e6e3ee;color:#bb3b3b}
+.taboo li:last-child{border-bottom:none}
+.taboo .lbl{text-align:center;font-size:12px;font-weight:800;letter-spacing:2px;color:#8b8fa6;padding-top:12px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.timer{font-family:Fredoka,Inter,sans-serif;font-size:40px;color:var(--gold);text-align:center}
+.timer.low{color:var(--bad);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.45}}
+.tally{display:flex;justify-content:center;gap:16px;font-weight:800;margin-top:6px}
+.res{border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:14px;line-height:1.45;background:var(--panel2)}
+.res.ok{box-shadow:inset 4px 0 0 var(--good)}
+.res.tb{box-shadow:inset 4px 0 0 var(--bad)}
+.res.sk{box-shadow:inset 4px 0 0 var(--muted)}
+.big{font-family:Fredoka,Inter,sans-serif;font-size:54px;color:var(--gold);text-align:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--text);padding:6px 0}
+.chk input{width:20px;height:20px}
+.hidecard{background:var(--panel);border-radius:22px;text-align:center;padding:60px 20px;margin:10px 0 16px}
+@media (max-width:520px){.taboo .term{font-size:30px}.taboo li{font-size:19px}.btn{font-size:15px;padding:13px 10px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* =====================================================================
+   MANAGEMENT TABOO · Introduction to Management · independent 30-min game
+   Pass-the-device: the describer holds this phone/tablet; one player from
+   another team watches the card and calls "TABOO!".
+   ===================================================================== */
+const TOPICS = {
+  dec:  "Skills & decisions",
+  str:  "Structure",
+  cul:  "Culture & diversity",
+  com:  "Communication",
+  mot:  "Motivation & change",
+  stg:  "Strategy"
+};
+// [topic, term, [5 taboo words], one-line definition]
+const CARDS = [
+ ["dec","Technical skills",["Job","Knowledge","Expertise","Tasks","First-line"],"Job-specific knowledge and techniques needed to perform work tasks proficiently (Katz)."],
+ ["dec","Human skills",["People","Groups","Interpersonal","Communicate","Work with"],"The ability to work well with other people individually and in groups (Katz)."],
+ ["dec","Conceptual skills",["Abstract","Whole","Complex","Top managers","Think"],"The ability to think about abstract, complex situations and see the organization as a whole (Katz)."],
+ ["dec","Bounded rationality",["Limited","Logic","Information","Simon","Process"],"Decision making that is rational but limited by an individual's ability to process information."],
+ ["dec","Satisficing",["Good enough","Best","Accept","Solution","Maximize"],"Accepting solutions that are 'good enough' rather than searching for the best."],
+ ["dec","Intuitive decision making",["Gut","Feeling","Experience","Instinct","Judgment"],"Making decisions on the basis of experience, feelings and accumulated judgment."],
+ ["dec","Cognitive bias",["Error","Heuristic","Rule of thumb","Judgment","Mistake"],"A systematic error in judgment caused by heuristics used to simplify complex information."],
+ ["dec","Anchoring effect",["First","Initial","Information","Adjust","Fixate"],"Fixating on initial information and failing to adjust for later information."],
+ ["dec","Sunk costs",["Past","Money","Invested","Spent","Continue"],"Forgetting that current choices can't correct the past; fixating on past investment."],
+ ["dec","Confirmation bias",["Support","Agree","Evidence","Ignore","Belief"],"Seeking information that reaffirms past choices and discounting contradicting information."],
+ ["dec","Overconfidence bias",["Know","Sure","Arrogant","Better","Think"],"Thinking we know more than we do or holding unrealistically positive views of ourselves."],
+ ["dec","Hindsight bias",["Knew","After","Predict","Outcome","All along"],"Falsely believing, after an outcome is known, that we would have predicted it."],
+ ["dec","Evidence-based management",["Proof","Data","Facts","Research","Best"],"The systematic use of the best available evidence to improve management practice."],
+ ["dec","Rational decision making",["Logical","Consistent","Maximize","Steps","Value"],"Making choices that are logical and consistent and that maximize value."],
+ ["str","Mechanistic organization",["Rigid","Bureaucracy","Control","Rules","Tight"],"An organizational design that is rigid and tightly controlled."],
+ ["str","Organic organization",["Flexible","Adaptive","Teams","Loose","Change"],"An organizational design that is highly adaptive and flexible."],
+ ["str","Span of control",["Employees","Manager","Number","Wide","Narrow"],"The number of employees a manager can efficiently and effectively manage."],
+ ["str","Centralization",["Top","Decisions","Upper","Concentrated","Head office"],"The degree to which decision making is concentrated at upper levels of the organization."],
+ ["str","Decentralization",["Lower","Decisions","Down","Local","Empower"],"The degree to which lower-level employees provide input or actually make decisions."],
+ ["str","Formalization",["Rules","Procedures","Standardized","Written","Jobs"],"How standardized jobs are and how far rules and procedures guide behavior."],
+ ["str","Chain of command",["Authority","Boss","Reports","Line","Top"],"The line of authority from upper levels to the lowest levels: who reports to whom."],
+ ["str","Work specialization",["Divide","Tasks","Separate","Labor","Jobs"],"Dividing work activities into separate job tasks (division of labor)."],
+ ["str","Departmentalization",["Group","Functional","Product","Geographical","Units"],"The basis by which jobs are grouped together."],
+ ["str","Employee empowerment",["Autonomy","Authority","Decide","Give","Staff"],"Giving employees more authority to make decisions."],
+ ["str","Organizational structure",["Formal","Jobs","Chart","Arrangement","Design"],"The formal arrangement of jobs within an organization."],
+ ["cul","Power distance",["Status","Unequal","Boss","Hierarchy","Accept"],"The degree to which people accept that power is distributed unequally (Hofstede)."],
+ ["cul","Uncertainty avoidance",["Risk","Rules","Ambiguity","Unknown","Plan"],"The degree to which people prefer structure and rules over ambiguity (Hofstede)."],
+ ["cul","Individualism vs. collectivism",["Personal","Group","Self","I","We"],"Whether people see themselves as individuals or as members of groups (Hofstede)."],
+ ["cul","Organizational culture",["Values","Shared","Company","Beliefs","Way we do things"],"The shared values, principles and ways of doing things that influence how members act."],
+ ["cul","Hofstede",["Dimensions","Culture","IBM","Countries","Dutch"],"Researcher who identified value dimensions on which national cultures differ."],
+ ["cul","Surface-level diversity",["Visible","Age","Gender","Ethnicity","See"],"Easily perceived differences that may trigger stereotypes."],
+ ["cul","Deep-level diversity",["Values","Personality","Beneath","Hidden","Preferences"],"Differences in values, personality and work preferences."],
+ ["cul","Unconscious bias",["Unaware","Prejudice","Hidden","Stereotype","Automatic"],"Biases we hold without being aware of them that influence how we treat others."],
+ ["cul","Stereotyping",["Group","Assume","Generalize","Judge","Prejudice"],"Judging a person based on one's perception of a group to which that person belongs."],
+ ["cul","Cultural empathy",["Care","Respect","Understand","Feel","Sensitivity"],"Honest caring about another individual's culture."],
+ ["cul","Team charter",["Rules","Agree","Document","Norms","Contract"],"An agreement that makes a team's goals, roles, channels and norms explicit."],
+ ["cul","Workplace diversity",["Different","Similar","People","Inclusion","Mix"],"The ways in which people in an organization are different from and similar to one another."],
+ ["com","Filtering",["Manipulate","Information","Good news","Boss","Hide"],"Deliberately manipulating information to make it appear more favorable to the receiver."],
+ ["com","Information overload",["Too much","Data","Emails","Capacity","Process"],"When information exceeds our capacity to process it."],
+ ["com","Selective perception",["See","Hear","Choose","Interpret","Bias"],"Receivers see and hear selectively based on their needs, motivations and background."],
+ ["com","Channel richness",["Face-to-face","Lean","Cues","Medium","Information"],"The amount of information a channel can transmit during one communication episode."],
+ ["com","Noise",["Disturbance","Message","Interfere","Sound","Distort"],"Any disturbance that interferes with the transmission, receipt or feedback of a message."],
+ ["com","Feedback",["Response","Receiver","Check","Loop","Reply"],"The return of the message to the sender to check whether it was understood."],
+ ["com","Grapevine",["Informal","Rumor","Gossip","Network","Wine"],"The informal organizational communication network."],
+ ["com","Formal communication",["Official","Chain","Required","Job","Hierarchy"],"Communication within prescribed work arrangements, following the chain of command."],
+ ["com","Upward communication",["Subordinates","Employees","Manager","Bottom","Report"],"Communication flowing from employees to managers."],
+ ["com","Psychological safety",["Blame","Speak up","Mistakes","Fear","Team"],"A shared belief that the team is safe for interpersonal risk-taking."],
+ ["com","Trust",["Believe","Integrity","Rely","Zak","Oxytocin"],"The belief in the integrity, character and ability of others."],
+ ["com","Virtual team",["Remote","Online","Distance","Technology","Video"],"A team that uses technology to link physically dispersed members to achieve a common goal."],
+ ["com","Proximity bias",["Office","Near","Remote","Close","Favor"],"Favoring people who are physically near the manager over remote colleagues."],
+ ["com","Active listening",["Focus","Hear","Attention","Understand","Ears"],"Listening for full meaning without making premature judgments."],
+ ["com","Communication",["Transfer","Understanding","Meaning","Message","Talk"],"The transfer and understanding of meaning."],
+ ["mot","Motivation",["Energy","Direction","Persistence","Goal","Effort"],"The process by which efforts are energized, directed and sustained toward a goal."],
+ ["mot","Maslow's hierarchy of needs",["Physiological","Pyramid","Levels","Self-actualization","Safety"],"Five levels of needs: physiological, safety, social, esteem, self-actualization."],
+ ["mot","Self-actualization",["Potential","Growth","Top","Maslow","Fulfil"],"The need for growth, achieving one's potential and self-fulfilment."],
+ ["mot","Hygiene factors",["Herzberg","Pay","Dissatisfaction","Extrinsic","Conditions"],"Job-context factors that eliminate dissatisfaction but don't motivate (Herzberg)."],
+ ["mot","Motivators",["Herzberg","Recognition","Achievement","Intrinsic","Satisfaction"],"Job-content factors that increase satisfaction and motivation (Herzberg)."],
+ ["mot","Resistance to change",["Against","Oppose","Fear","Refuse","Old way"],"Opposition to a change perceived as a threat to interests, security or ways of working."],
+ ["mot","Esteem needs",["Respect","Status","Recognition","Self","Maslow"],"Needs for self-respect, autonomy, achievement, status and recognition."],
+ ["mot","Safety needs",["Security","Job","Stable","Protection","Maslow"],"Needs for security and protection from physical and emotional harm."],
+ ["mot","Lewin's change model",["Unfreeze","Refreeze","Kurt","Three","Steps"],"Planned change through unfreezing, movement and refreezing."],
+ ["mot","Fear of the unknown",["Afraid","New","Scared","Future","Uncertain"],"An individual source of resistance: uncertainty about what a change will mean."],
+ ["stg","PESTLE analysis",["Political","Economic","Legal","Environment","External"],"A framework to examine the macro-environmental factors affecting a company."],
+ ["stg","SWOT analysis",["Strengths","Weaknesses","Opportunities","Threats","Internal"],"Analysis of internal strengths and weaknesses and external opportunities and threats."],
+ ["stg","Cost leadership",["Cheap","Low","Efficient","Price","Ryanair"],"Competing on the basis of having the lowest costs in the industry."],
+ ["stg","Differentiation",["Unique","Special","Premium","Apple","Brand"],"Competing by offering unique products that are widely valued by customers."],
+ ["stg","Focus strategy",["Niche","Narrow","Segment","Small","Target"],"A cost or differentiation advantage in a narrow segment or niche."],
+ ["stg","Stuck in the middle",["Average","Neither","Cost","Different","Porter"],"No cost or differentiation advantage: costs too high, products not different enough."],
+ ["stg","Competitive advantage",["Edge","Rivals","Better","Win","Unique"],"What sets an organization apart: its distinctive edge."],
+ ["stg","Economic moat",["Protect","Castle","Water","Buffett","Sustain"],"Protecting long-term profits and market share to sustain competitive advantage."],
+ ["stg","Five forces model",["Porter","Rivalry","Buyers","Suppliers","Substitutes"],"Porter's model of the forces that determine industry attractiveness."],
+ ["stg","First mover",["Leader","Market","Early","Innovation","Pioneer"],"The first to bring a product innovation to market or use a new process innovation."],
+ ["stg","Core competencies",["Capabilities","Strengths","Best","Skills","Value"],"An organization's major value-creating capabilities."]
+];
+
+/* -------------------- helpers -------------------- */
+const $app = document.getElementById("app");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY = "mtaboo_v1"; let memState = null;
+const load = () => { try { const v = localStorage.getItem(KEY); return v ? JSON.parse(v) : memState; } catch(e){ return memState; } };
+const save = () => { memState = S; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
+const COLORS = ["var(--orange)","var(--teal)","var(--purple)","var(--blue)"];
+let actx;
+function beep(freqs, dur){ try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); freqs.forEach((f,i) => { const o = actx.createOscillator(), g = actx.createGain(); o.type = "square"; o.frequency.value = f; g.gain.setValueAtTime(0.12, actx.currentTime + i*dur); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + (i+1)*dur); o.connect(g).connect(actx.destination); o.start(actx.currentTime + i*dur); o.stop(actx.currentTime + (i+1)*dur); }); } catch(e){} }
+function shuffled(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+let S = load();
+let tick = null;
+
+/* -------------------- screens -------------------- */
+function header(){
+  return `<div class="top"><div class="brand">MANAGEMENT <span>TABOO</span></div>${S && S.teams ? `<button class="btn ghost" id="menu" style="padding:8px 14px;font-size:14px">☰ Setup</button>` : ""}</div>`;
+}
+function scoreboard(active){
+  return `<div class="scores">${S.teams.map((t, i) => `<div class="sc ${i === active ? "on" : ""}"><span style="color:${COLORS[i]};font-weight:800">${esc(t.name)}</span><b>${t.score}</b></div>`).join("")}</div>`;
+}
+function bindMenu(){ const m = document.getElementById("menu"); if (m) m.onclick = () => { if (confirm("Go back to setup? The current game will be lost.")) { S = null; save(); setup(); } }; }
+
+function setup(){
+  clearInterval(tick);
+  const topicBoxes = Object.entries(TOPICS).map(([k, v]) => `<label class="chk"><input type="checkbox" data-topic="${k}" checked> ${v} <span class="muted small">(${CARDS.filter(c => c[0] === k).length})</span></label>`).join("");
+  $app.innerHTML = `<div class="wrap">${header()}
+    <div class="card"><h2 style="margin-bottom:4px">New game</h2>
+    <p class="muted small" style="margin-top:0">${CARDS.length} cards from the exam revision slides. Describe the word without saying it or any of the 5 forbidden words.</p>
+    <div class="grid2">
+      <div><label>Number of teams</label><select id="nt"><option>2</option><option selected>3</option><option>4</option></select></div>
+      <div><label>Seconds per turn</label><select id="sec"><option>45</option><option selected>60</option><option>75</option><option>90</option></select></div>
+      <div><label>Rounds (each team describes once per round)</label><select id="rd"><option>3</option><option>4</option><option selected>5</option><option>6</option></select></div>
+      <div><label>Max skips per turn</label><select id="sk"><option>1</option><option selected>2</option><option>3</option><option value="99">Unlimited</option></select></div>
+    </div>
+    <div id="names" style="margin-top:12px"></div>
+    <div style="margin-top:12px"><label>Topics</label>${topicBoxes}</div>
+    <button class="btn full" id="go" style="margin-top:14px">START GAME</button></div>
+    <p class="muted small">Tip: 15 students = 3 teams of 5, 60-second turns, 5 rounds (about 20 minutes of play), so every student describes once.</p></div>`;
+  const renderNames = () => {
+    const n = +document.getElementById("nt").value;
+    const def = ["Team Katz", "Team Maslow", "Team Porter", "Team Hofstede"];
+    document.getElementById("names").innerHTML = `<div class="grid2">${[...Array(n)].map((_, i) => `<div><label>Team ${i + 1} name</label><input data-n="${i}" maxlength="20" value="${def[i]}"></div>`).join("")}</div>`;
+  };
+  renderNames();
+  document.getElementById("nt").onchange = renderNames;
+  document.getElementById("go").onclick = () => {
+    const topics = [...document.querySelectorAll("[data-topic]")].filter(c => c.checked).map(c => c.dataset.topic);
+    if (!topics.length) return alert("Choose at least one topic.");
+    const teams = [...document.querySelectorAll("[data-n]")].map((el, i) => ({ name: el.value.trim() || `Team ${i + 1}`, score: 0 }));
+    const deck = shuffled(CARDS.map((c, i) => i).filter(i => topics.includes(CARDS[i][0])));
+    S = { teams, sec: +document.getElementById("sec").value, rounds: +document.getElementById("rd").value, maxSkip: +document.getElementById("sk").value,
+          deck, pos: 0, turn: 0, phase: "ready", cur: null, log: [], history: [] };
+    save(); render();
+  };
+}
+
+const teamOf = () => S.turn % S.teams.length;
+const roundOf = () => Math.floor(S.turn / S.teams.length) + 1;
+function nextCard(){
+  if (S.pos >= S.deck.length) { S.deck = shuffled(S.deck); S.pos = 0; }
+  S.cur = S.deck[S.pos++];
+}
+
+function ready(){
+  const t = teamOf(), opp = (t + 1) % S.teams.length;
+  $app.innerHTML = `<div class="wrap">${header()}${scoreboard(t)}
+    <div class="card" style="text-align:center;margin-top:14px">
+      <div class="muted">Round ${roundOf()} of ${S.rounds}</div>
+      <h1 style="font-size:34px;color:${COLORS[t]};margin:8px 0">${esc(S.teams[t].name)}</h1>
+      <p style="font-size:18px">Choose your <b>describer</b>: give them this device.</p>
+      <p class="muted">A player from <b style="color:${COLORS[opp]}">${esc(S.teams[opp].name)}</b> stands next to the describer and watches for forbidden words.</p>
+      <p class="muted small">${S.sec} seconds · +1 correct · −1 taboo · ${S.maxSkip >= 99 ? "unlimited" : S.maxSkip} skip${S.maxSkip === 1 ? "" : "s"} (0 points)</p>
+      <button class="btn full gold" id="start" style="margin-top:6px">START ${S.sec}-SECOND TURN ⏱</button>
+    </div></div>`;
+  bindMenu();
+  document.getElementById("start").onclick = () => {
+    S.phase = "play"; S.endAt = Date.now() + S.sec * 1000; S.log = []; nextCard(); save(); beep([523, 659, 784], .09); render();
+  };
+}
+
+function play(){
+  const t = teamOf();
+  const left = (S.endAt - Date.now()) / 1000;
+  if (left <= 0) return endTurn();
+  const c = CARDS[S.cur];
+  const ok = S.log.filter(x => x.r === "ok").length, tb = S.log.filter(x => x.r === "tb").length, sk = S.log.filter(x => x.r === "sk").length;
+  $app.innerHTML = `<div class="wrap">
+    <div class="top"><div style="font-weight:800;color:${COLORS[t]}">${esc(S.teams[t].name)} · Round ${roundOf()}/${S.rounds}</div><div class="timer" id="tm">${Math.ceil(left)}</div></div>
+    <div class="taboo"><div class="hd"><div class="tag">${TOPICS[c[0]]}</div><div class="term">${esc(c[1])}</div></div>
+      <div class="lbl">DON'T SAY</div><ul>${c[2].map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>
+    <div class="row3">
+      <button class="btn red" id="tb">✖ TABOO<br><span class="small">−1</span></button>
+      <button class="btn ghost" id="sk" ${sk >= S.maxSkip ? "disabled" : ""}>⏭ SKIP<br><span class="small">${S.maxSkip >= 99 ? "0" : `${S.maxSkip - sk} left`}</span></button>
+      <button class="btn teal" id="ok">✔ CORRECT<br><span class="small">+1</span></button>
+    </div>
+    <div class="tally"><span style="color:var(--good)">✔ ${ok}</span><span style="color:var(--bad)">✖ ${tb}</span><span class="muted">⏭ ${sk}</span></div>
+    <p class="muted small" style="text-align:center">Also forbidden: the word itself or any part of it. No gestures, spelling, "sounds like" or translations.</p></div>`;
+  const act = r => {
+    S.log.push({ c: S.cur, r });
+    if (r === "ok") { S.teams[t].score++; beep([880, 1175], .07); }
+    if (r === "tb") { S.teams[t].score--; beep([220, 160], .12); }
+    nextCard(); save(); render();
+  };
+  document.getElementById("ok").onclick = () => act("ok");
+  document.getElementById("tb").onclick = () => act("tb");
+  const skb = document.getElementById("sk");
+  skb.onclick = () => { if (!skb.disabled) act("sk"); };
+  clearInterval(tick);
+  tick = setInterval(() => {
+    const l = (S.endAt - Date.now()) / 1000, el = document.getElementById("tm");
+    if (el) { el.textContent = Math.max(0, Math.ceil(l)); el.classList.toggle("low", l <= 10); }
+    if (l <= 0) { clearInterval(tick); beep([400, 300, 200], .18); endTurn(); }
+  }, 250);
+}
+
+function endTurn(){
+  clearInterval(tick);
+  if (S.phase === "play") {
+    S.pos = Math.max(0, S.pos - 1); // unfinished card goes back on the deck
+    S.history.push({ team: teamOf(), log: S.log.slice() });
+    S.phase = "summary"; save();
+  }
+  summary();
+}
+
+function summary(){
+  const h = S.history[S.history.length - 1], t = h.team;
+  const pts = h.log.reduce((a, x) => a + (x.r === "ok" ? 1 : x.r === "tb" ? -1 : 0), 0);
+  const rows = h.log.map(x => { const c = CARDS[x.c]; return `<div class="res ${x.r}"><b>${x.r === "ok" ? "✔" : x.r === "tb" ? "✖ Taboo:" : "⏭ Skipped:"} ${esc(c[1])}</b><br><span class="muted">${esc(c[3])}</span></div>`; }).join("") || `<p class="muted">No cards played.</p>`;
+  const last = S.turn + 1 >= S.teams.length * S.rounds;
+  $app.innerHTML = `<div class="wrap">${header()}
+    <div class="card" style="text-align:center"><div class="muted">Time's up!</div>
+    <h2 style="color:${COLORS[t]};margin:6px 0">${esc(S.teams[t].name)}: ${pts >= 0 ? "+" : ""}${pts} point${Math.abs(pts) === 1 ? "" : "s"}</h2></div>
+    ${scoreboard(-1)}
+    <div class="card" style="margin-top:14px"><h3 style="margin-bottom:10px">Cards this turn</h3>${rows}
+    <p class="muted small">The card the describer was on when time ran out goes back into the deck.</p>
+    <button class="btn full ${last ? "gold" : "teal"}" id="nx">${last ? "🏆 FINAL RESULTS" : "NEXT TEAM →"}</button></div></div>`;
+  bindMenu();
+  document.getElementById("nx").onclick = () => {
+    if (last) { S.phase = "end"; save(); return render(); }
+    S.turn++; S.phase = "ready"; save(); render();
+  };
+}
+
+function final(){
+  const ranked = S.teams.map((t, i) => ({ ...t, i })).sort((a, b) => b.score - a.score);
+  const top = ranked[0].score, winners = ranked.filter(r => r.score === top);
+  const missed = []; S.history.forEach(h => h.log.forEach(x => { if (x.r !== "ok" && !missed.includes(x.c)) missed.push(x.c); }));
+  $app.innerHTML = `<div class="wrap">${header()}
+    <div class="card" style="text-align:center"><div style="font-size:60px">🏆</div>
+    <h1 style="font-size:32px">${winners.length > 1 ? "It's a tie!" : "Champions"}</h1>
+    <div class="big" style="font-size:40px">${winners.map(w => esc(w.name)).join(" & ")}</div>
+    <p class="muted">${top} point${top === 1 ? "" : "s"}</p></div>
+    ${scoreboard(-1)}
+    <div class="card" style="margin-top:14px"><h3 style="margin-bottom:8px">Debrief: concepts to revise</h3>
+    <p class="muted small" style="margin-top:0">Cards that were skipped or broken by a taboo word. Ask the class to define each one properly.</p>
+    ${missed.map(i => `<div class="res sk"><b>${esc(CARDS[i][1])}</b><br><span class="muted">${esc(CARDS[i][3])}</span></div>`).join("") || `<p class="muted">None: well done!</p>`}
+    <button class="btn full" id="again" style="margin-top:8px">NEW GAME</button></div></div>`;
+  bindMenu();
+  document.getElementById("again").onclick = () => { S = null; save(); setup(); };
+}
+
+function render(){
+  clearInterval(tick);
+  if (!S || !S.teams) return setup();
+  if (S.phase === "ready") return ready();
+  if (S.phase === "play") return play();
+  if (S.phase === "summary") return summary();
+  return final();
+}
+render();
+</script>
+</body>
+</html>
