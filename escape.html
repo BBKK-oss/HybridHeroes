@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boardroom Lockdown · Escape Room · Introduction to Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#15172a;--panel:#232740;--panel2:#2e3352;--text:#f5f4fa;--muted:#a3a6ba;--orange:#e8714a;--teal:#2a9d8f;--purple:#7b5ea7;--blue:#3d7db8;--gold:#e9b949;--good:#3cc68a;--bad:#ef5b5b}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
+body{background:radial-gradient(circle at 50% -10%,#3a2a5e 0,transparent 45%),radial-gradient(circle at 100% 100%,#3b1d26 0,transparent 40%),var(--bg);min-height:100vh}
+h1,h2,h3,.fred{font-family:Fredoka,Inter,system-ui,sans-serif;margin:0}
+button{font:inherit;cursor:pointer;border:none;border-radius:12px;touch-action:manipulation}
+input,select{font:inherit;padding:11px 12px;border-radius:10px;border:2px solid var(--panel2);background:#0f1120;color:var(--text);font-size:16px;width:100%}
+input:focus,select:focus{outline:none;border-color:var(--gold)}
+.wrap{max-width:720px;margin:0 auto;padding:14px 14px 50px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.brand{font-family:Fredoka,Inter,system-ui,sans-serif;font-size:20px;color:var(--gold)}
+.brand span{color:var(--orange)}
+.timer{font-family:Fredoka,Inter,system-ui,sans-serif;font-size:28px;color:var(--gold)}
+.timer.low{color:var(--bad);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.45}}
+.card{background:var(--panel);border-radius:18px;padding:18px;margin-bottom:14px}
+.btn{padding:14px 18px;font-weight:800;font-size:16px;background:var(--orange);color:#fff;box-shadow:0 4px 0 #a54a2c}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a54a2c}
+.btn.teal{background:var(--teal);box-shadow:0 4px 0 #1b6b61}
+.btn.ghost{background:var(--panel2);box-shadow:0 4px 0 #0f1120;color:var(--text)}
+.btn.gold{background:var(--gold);color:#232740;box-shadow:0 4px 0 #a5822e}
+.btn.full{width:100%}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.doors{display:flex;gap:6px;margin:4px 0 14px}
+.door{flex:1;height:10px;border-radius:6px;background:var(--panel2)}
+.door.done{background:var(--good)}
+.door.cur{background:var(--gold)}
+.room-ico{font-size:44px}
+.item{background:var(--panel2);border-radius:12px;padding:12px;margin-bottom:10px}
+.item p{margin:0 0 8px;line-height:1.4}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:80px;padding:10px 8px;background:#0f1120;color:var(--text);font-weight:700;font-size:14px;border:2px solid transparent}
+.seg button.on{border-color:var(--gold);background:#3a3520}
+.msg{border-radius:12px;padding:12px 14px;margin:8px 0 12px;font-weight:600;line-height:1.4}
+.msg.bad{background:rgba(239,91,91,.14);border:1px solid var(--bad)}
+.msg.good{background:rgba(60,198,138,.14);border:1px solid var(--good)}
+.msg.hint{background:rgba(233,185,73,.12);border:1px solid var(--gold);font-weight:500}
+.inv{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.key{background:#0f1120;border:2px dashed var(--gold);border-radius:10px;padding:8px 10px;font-weight:800;font-size:14px}
+.reward{font-family:Fredoka,Inter,sans-serif;font-size:30px;color:var(--gold);text-align:center;background:#0f1120;border-radius:14px;padding:16px;margin:12px 0;border:2px dashed var(--gold)}
+.cipher{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.cipher div{width:46px;height:52px;border-radius:10px;background:#0f1120;display:flex;align-items:center;justify-content:center;font-family:Fredoka,Inter,sans-serif;font-size:26px;color:var(--gold);border:2px solid var(--panel2)}
+.big{font-family:Fredoka,Inter,sans-serif;font-size:50px;color:var(--gold);text-align:center}
+.code{font-family:Fredoka,Inter,sans-serif;font-size:34px;letter-spacing:3px;color:var(--gold);text-align:center;background:#0f1120;border-radius:14px;padding:12px;margin:10px 0}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+.pad input{text-align:center;font-family:Fredoka,Inter,sans-serif;font-size:30px;padding:10px 0}
+.row{display:flex;gap:10px;align-items:center}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* =====================================================================
+   BOARDROOM LOCKDOWN · escape room · Introduction to Management
+   Independent game: one device per pair or team, 15-minute countdown.
+   ===================================================================== */
+const LIMIT = 15 * 60;       // seconds on the clock
+const PENALTY = 30;          // seconds lost for a wrong attempt
+const HINT_COST = 60;        // seconds lost for a hint
+const SALT = "UG4001-escape";
+
+const ROOMS = [
+ { icon:"🧰", title:"Room 1 · The Skills Lab", theory:"Katz's three skills",
+   intro:"The lab door shows six managers at work. Label each one with the Katz skill they are using.",
+   type:"choose", options:["Technical","Human","Conceptual"],
+   items:[
+    ["A finance manager prepares the annual financial statements.","Technical"],
+    ["A team leader settles a conflict between two colleagues.","Human"],
+    ["The CEO sees how a new law will affect every department.","Conceptual"],
+    ["A supervisor shows a new worker how to operate the machine.","Technical"],
+    ["A manager motivates a tired team before a deadline.","Human"],
+    ["A director links falling sales to a wider market trend.","Conceptual"]],
+   hint:"Technical = job-specific knowledge. Human = working with people. Conceptual = seeing the whole organization and its environment.",
+   reward:"SAFETY = 4" },
+ { icon:"🔍", title:"Room 2 · The Bias Detective", theory:"Cognitive biases",
+   intro:"Four managers left notes on the desk. Each note shows a different cognitive bias. Name them.",
+   type:"select", options:["Anchoring","Sunk costs","Confirmation","Hindsight","Overconfidence","Availability"],
+   items:[
+    ["“We've already spent €2 million on this system, so we can't stop now.”","Sunk costs"],
+    ["“The first supplier asked €50, so €45 from the second one feels like a bargain.”","Anchoring"],
+    ["“I only read the reports that prove my plan was right.”","Confirmation"],
+    ["After the project failed: “I knew all along it would go wrong.”","Hindsight"]],
+   hint:"Sunk costs = past spending. Anchoring = the first number. Confirmation = only seeing support. Hindsight = 'I knew it'.",
+   reward:"ESTEEM = 9" },
+ { icon:"🏗️", title:"Room 3 · The Structure Vault", theory:"Mechanistic vs. organic structures",
+   intro:"The vault opens only when every design feature is filed in the right drawer: mechanistic or organic.",
+   type:"choose", options:["Mechanistic","Organic"],
+   items:[
+    ["High work specialization","Mechanistic"],["Cross-functional teams","Organic"],
+    ["Narrow spans of control","Mechanistic"],["Wide spans of control","Organic"],
+    ["Centralization","Mechanistic"],["Decentralization","Organic"],
+    ["High formalization","Mechanistic"],["Free flow of information","Organic"]],
+   hint:"Mechanistic = rigid and tightly controlled (a bureaucracy). Organic = highly adaptive and flexible.",
+   reward:"PHYSIOLOGICAL = 2" },
+ { icon:"📡", title:"Room 4 · The Communication Cipher", theory:"Communication, culture and trust",
+   intro:"Fill in the five missing words. Their first letters spell the password for the next door.",
+   type:"cipher", password:"TRUST",
+   items:[
+    ["A shared ___ charter makes a virtual team's norms explicit.","TEAM"],
+    ["Channel ___ is the amount of information a channel can transmit in one episode.","RICHNESS"],
+    ["___ bias: biases we hold without being aware of them.","UNCONSCIOUS"],
+    ["___ perception: receivers see and hear according to their own needs and background.","SELECTIVE"],
+    ["Communication is the ___ and understanding of meaning.","TRANSFER"]],
+   hint:"Answers: a group of people · rich vs. lean · not conscious · choosing what you see · moving something from A to B.",
+   reward:"SELF-ACTUALIZATION = 7" },
+ { icon:"♟️", title:"Room 5 · The Strategy Room", theory:"Porter and PESTLE",
+   intro:"The strategy board is scrambled. Match each card to Porter's strategy or the PESTLE factor it shows.",
+   type:"select", options:["Cost leadership","Differentiation","Focus","Political","Economic","Social","Technological","Legal","Environmental"],
+   items:[
+    ["Ryanair: the lowest costs in the airline industry","Cost leadership"],
+    ["Apple: unique, premium products widely valued by customers","Differentiation"],
+    ["Ferrari: luxury sports cars for a small niche","Focus"],
+    ["New EU data-protection rules (GDPR)","Legal"],
+    ["An ageing population","Social"],
+    ["Rising interest rates","Economic"]],
+   hint:"Focus = narrow segment or niche. Laws in force = Legal. Demographics = Social. Interest rates = Economic.",
+   reward:"SOCIAL = 5" }
+];
+const FINAL = "24597"; // Maslow bottom→top: physiological 2, safety 4, social 5, esteem 9, self-actualization 7
+
+/* -------------------- helpers & state -------------------- */
+const $app = document.getElementById("app");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY = "escape_v1"; let mem = null;
+const load = () => { try { const v = localStorage.getItem(KEY); return v ? JSON.parse(v) : mem; } catch(e){ return mem; } };
+const save = () => { mem = S; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
+function shuffled(n){ const a = [...Array(n).keys()]; for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function hashStr(s){ let h = 2166136261; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+const LET = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+const fmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+let actx; function beep(f, d){ try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); f.forEach((fr, i) => { const o = actx.createOscillator(), g = actx.createGain(); o.type = "square"; o.frequency.value = fr; g.gain.setValueAtTime(0.12, actx.currentTime + i*d); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + (i+1)*d); o.connect(g).connect(actx.destination); o.start(actx.currentTime + i*d); o.stop(actx.currentTime + (i+1)*d); }); } catch(e){} }
+
+let S = load();
+let tick = null, flash = null;
+
+const used = () => (Date.now() - S.start) / 1000 + S.penalty;
+const left = () => LIMIT - used();
+
+function header(){
+  return `<div class="top"><div class="brand">BOARDROOM <span>LOCKDOWN</span></div><div class="timer" id="tm"></div></div>
+    <div class="doors">${[0,1,2,3,4,5].map(i => `<div class="door ${i < S.room ? "done" : i === S.room ? "cur" : ""}"></div>`).join("")}</div>`;
+}
+function inventory(){
+  const keys = ROOMS.slice(0, Math.min(S.room, 5)).map(r => `<span class="key">🔑 ${esc(r.reward)}</span>`).join("");
+  return keys ? `<div class="card" style="padding:12px 14px"><b class="small muted">YOUR KEYS</b><div class="inv">${keys}</div></div>` : "";
+}
+function startClock(){
+  clearInterval(tick);
+  const upd = () => {
+    const l = left(), el = document.getElementById("tm");
+    if (el) { el.textContent = "⏱ " + fmt(l); el.classList.toggle("low", l < 120); }
+    if (l <= 0 && !S.end) { S.end = { escaped: false, t: LIMIT }; save(); clearInterval(tick); beep([300, 200, 120], .25); render(); }
+  };
+  upd(); tick = setInterval(upd, 500);
+}
+function penalize(sec, text){ S.penalty += sec; flash = { cls: "bad", text }; save(); beep([220, 160], .12); render(); }
+
+/* -------------------- screens -------------------- */
+function join(err){
+  let opts = ""; for (let i = 1; i <= 10; i++) opts += `<option>${i}</option>`;
+  $app.innerHTML = `<div class="wrap"><div class="top"><div class="brand">BOARDROOM <span>LOCKDOWN</span></div></div>
+    <div class="card" style="text-align:center"><div class="room-ico">🔒</div>
+    <h2>The boardroom is locked!</h2>
+    <p style="line-height:1.5">The board meeting is over and the security system has sealed every door. To get out, you must open <b>5 rooms</b> and the <b>final door</b> using what you learned in Introduction to Management.</p>
+    <p class="muted small">15 minutes · wrong answer = −30 seconds · hint = −60 seconds</p></div>
+    <div class="card"><div class="row" style="margin-bottom:10px"><div style="width:110px"><label class="small muted">Team</label><select id="tn">${opts}</select></div>
+    <div style="flex:1"><label class="small muted">Team name</label><input id="nm" maxlength="22" placeholder="e.g. The Escape Artists"></div></div>
+    <button class="btn full gold" id="go">START THE CLOCK ⏱</button>${err ? `<div class="msg bad">${esc(err)}</div>` : ""}</div></div>`;
+  document.getElementById("go").onclick = () => {
+    const nm = document.getElementById("nm").value.trim();
+    if (!nm) return join("Please choose a team name.");
+    S = { team: +document.getElementById("tn").value, name: nm.slice(0, 22), start: Date.now(), penalty: 0, room: 0, answers: {}, orders: ROOMS.map(r => shuffled(r.items.length)), hints: [], solvedAt: [], end: null };
+    save(); beep([523, 659, 784], .09); render();
+  };
+}
+
+function room(){
+  const R = ROOMS[S.room], ri = S.room, ans = S.answers[ri] || (S.answers[ri] = {});
+  let body = "";
+  if (R.type === "choose") {
+    body = S.orders[ri].map(i => `<div class="item"><p>${esc(R.items[i][0])}</p><div class="seg">${R.options.map(o => `<button data-i="${i}" data-v="${esc(o)}" class="${ans[i] === o ? "on" : ""}">${esc(o)}</button>`).join("")}</div></div>`).join("");
+  } else if (R.type === "select") {
+    body = S.orders[ri].map(i => `<div class="item"><p>${esc(R.items[i][0])}</p><select data-i="${i}"><option value="">Choose…</option>${R.options.map(o => `<option ${ans[i] === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></div>`).join("");
+  } else {
+    body = R.items.map((it, i) => `<div class="item"><p><b>${i + 1}.</b> ${esc(it[0])}</p><input data-i="${i}" value="${esc(ans[i] || "")}" placeholder="Missing word" autocomplete="off" autocapitalize="characters"></div>`).join("")
+      + `<div class="cipher">${R.items.map((it, i) => `<div id="c${i}">${(ans[i] || "").trim().toUpperCase() === it[1] ? it[1][0] : "?"}</div>`).join("")}</div>
+      <label class="small muted">Password</label><input id="pw" placeholder="5-letter password" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:3px;text-align:center;font-size:22px">`;
+  }
+  const hint = S.hints.includes(ri) ? `<div class="msg hint">💡 ${esc(R.hint)}</div>` : "";
+  const fl = flash ? `<div class="msg ${flash.cls}">${esc(flash.text)}</div>` : ""; flash = null;
+  $app.innerHTML = `<div class="wrap">${header()}
+    <div class="card"><div class="row"><div class="room-ico">${R.icon}</div><div><h2>${esc(R.title)}</h2><div class="muted small">Theory: ${esc(R.theory)}</div></div></div>
+    <p style="line-height:1.5">${esc(R.intro)}</p>${hint}${fl}${body}
+    <button class="btn full" id="try" style="margin-top:6px">🔓 TRY THE LOCK</button>
+    ${S.hints.includes(ri) ? "" : `<button class="btn ghost full" id="hint" style="margin-top:10px">💡 Hint (−60 seconds)</button>`}
+    </div>${inventory()}</div>`;
+  startClock();
+  $app.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
+    ans[b.dataset.i] = b.dataset.v; save();
+    b.parentElement.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  });
+  $app.querySelectorAll("select[data-i]").forEach(s => s.onchange = () => { ans[s.dataset.i] = s.value; save(); });
+  $app.querySelectorAll("input[data-i]").forEach(inp => inp.oninput = () => {
+    ans[inp.dataset.i] = inp.value; save();
+    const it = R.items[+inp.dataset.i]; const c = document.getElementById("c" + inp.dataset.i);
+    if (c) c.textContent = inp.value.trim().toUpperCase() === it[1] ? it[1][0] : "?";
+  });
+  const h = document.getElementById("hint");
+  if (h) h.onclick = () => { if (confirm("Use the hint for this room? It costs 60 seconds.")) { S.hints.push(ri); S.penalty += HINT_COST; save(); render(); } };
+  document.getElementById("try").onclick = () => {
+    let wrong = 0, missing = 0;
+    if (R.type === "cipher") {
+      const pw = (document.getElementById("pw").value || "").trim().toUpperCase();
+      if (!pw) return penalizeSoft("Type the 5-letter password first.");
+      if (pw !== R.password) return penalize(PENALTY, "❌ The lock stays shut: −30 seconds. Check the missing words: their first letters spell the password.");
+    } else {
+      R.items.forEach((it, i) => { if (!ans[i]) missing++; else if (ans[i] !== it[1]) wrong++; });
+      if (missing) return penalizeSoft(`Answer all ${R.items.length} first (${missing} still empty).`);
+      if (wrong) return penalize(PENALTY, `❌ ${wrong} answer${wrong > 1 ? "s are" : " is"} wrong: −30 seconds. Try again!`);
+    }
+    S.solvedAt[ri] = Math.round(used()); S.room++; save(); beep([784, 988, 1319], .1); unlocked(R);
+  };
+}
+function penalizeSoft(text){ flash = { cls: "bad", text }; render(); }
+
+function unlocked(R){
+  $app.innerHTML = `<div class="wrap">${header()}
+    <div class="card" style="text-align:center"><div class="room-ico">🔓</div><h2>${esc(R.title.split("·")[1].trim())} is open!</h2>
+    <p>You found a key with a strange label:</p><div class="reward">🔑 ${esc(R.reward)}</div>
+    <p class="muted small">Keep it: you will need every key for the final door.</p>
+    <button class="btn full teal" id="nx">${S.room < 5 ? "ENTER THE NEXT ROOM →" : "GO TO THE FINAL DOOR →"}</button></div></div>`;
+  startClock();
+  document.getElementById("nx").onclick = () => render();
+}
+
+function finalDoor(){
+  const fl = flash ? `<div class="msg ${flash.cls}">${esc(flash.text)}</div>` : ""; flash = null;
+  $app.innerHTML = `<div class="wrap">${header()}
+    <div class="card" style="text-align:center"><div class="room-ico">🚪</div><h2>The final door</h2>
+    <p style="line-height:1.5">The keypad reads: <b>“Climb the pyramid to get out.”</b><br>Enter your five key numbers in the order of <b>Maslow's hierarchy of needs</b>, from the <b>bottom</b> of the pyramid to the <b>top</b>.</p>
+    ${fl}
+    <div class="pad">${[0,1,2,3,4].map(i => `<input id="d${i}" inputmode="numeric" maxlength="1">`).join("")}</div>
+    <button class="btn full gold" id="open">OPEN THE DOOR</button>
+    ${S.hints.includes(5) ? `<div class="msg hint">💡 Maslow from the bottom: physiological → safety → social → esteem → self-actualization.</div>` : `<button class="btn ghost full" id="hint" style="margin-top:10px">💡 Hint (−60 seconds)</button>`}
+    </div>${inventory()}</div>`;
+  startClock();
+  const ds = [0,1,2,3,4].map(i => document.getElementById("d" + i));
+  ds.forEach((d, i) => d.oninput = () => { d.value = d.value.replace(/\D/g, "").slice(0, 1); if (d.value && i < 4) ds[i + 1].focus(); });
+  ds[0].focus();
+  const h = document.getElementById("hint");
+  if (h) h.onclick = () => { if (confirm("Use the hint? It costs 60 seconds.")) { S.hints.push(5); S.penalty += HINT_COST; save(); render(); } };
+  document.getElementById("open").onclick = () => {
+    const code = ds.map(d => d.value).join("");
+    if (code.length < 5) { flash = { cls: "bad", text: "Enter all five digits." }; return render(); }
+    if (code !== FINAL) return penalize(PENALTY, "❌ Wrong order: −30 seconds. Which need sits at the bottom of the pyramid?");
+    S.end = { escaped: true, t: Math.round(used()) }; save(); beep([523, 659, 784, 1047, 1319], .12); render();
+  };
+}
+
+function ending(){
+  clearInterval(tick);
+  const e = S.end, t = Math.min(LIMIT, e.t);
+  const ck = LET[hashStr(`${S.team}|${t}|${e.escaped}|${SALT}`) % 24] + LET[Math.floor(hashStr(`${S.team}|${t}|${e.escaped}|${SALT}`) / 24) % 24];
+  const code = e.escaped ? `${S.team}-${fmt(t).replace(":", "")}-${ck}` : `${S.team}-R${S.room}-${ck}`;
+  $app.innerHTML = `<div class="wrap"><div class="top"><div class="brand">BOARDROOM <span>LOCKDOWN</span></div></div>
+    <div class="card" style="text-align:center"><div style="font-size:64px">${e.escaped ? "🎉" : "🔒"}</div>
+    <h1 style="font-size:30px">${e.escaped ? "You escaped!" : "Time's up: still locked in!"}</h1>
+    <p style="font-size:18px"><b>${esc(S.name)}</b> (Team ${S.team})</p>
+    ${e.escaped ? `<div class="big">${fmt(t)}</div><p class="muted">escape time, including ${S.penalty} penalty seconds</p>`
+                : `<div class="big">${S.room}/5</div><p class="muted">rooms opened</p>`}
+    <p style="margin-bottom:0">Show this code to your lecturer:</p><div class="code">${code}</div>
+    <p class="muted small">${e.escaped ? "Fastest time wins. Penalties for wrong answers and hints are already included." : "Teams that did not escape are ranked by rooms opened."}</p></div>
+    <p class="muted small" style="text-align:center"><a href="#" id="rs" style="color:var(--muted)">Reset this device</a> (after the game)</p></div>`;
+  document.getElementById("rs").onclick = ev => { ev.preventDefault(); if (confirm("Reset the escape room on this device?")) { S = null; save(); render(); } };
+}
+
+function render(){
+  clearInterval(tick);
+  if (!S) return join();
+  if (S.end) return ending();
+  if (left() <= 0) { S.end = { escaped: false, t: LIMIT }; save(); return ending(); }
+  if (S.room < 5) return room();
+  return finalDoor();
+}
+render();
+</script>
+</body>
+</html>
